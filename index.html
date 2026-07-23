@@ -3971,6 +3971,7 @@ function buildNavigatorFace(c){
 // hide question lines that overflow the fixed band; append "+N more" if any were hidden.
 // rect-based (offsetTop is unreliable inside a flex container).
 function navTruncate(qlist){
+  if (qlist.getBoundingClientRect().height <= 0) return;
   const old=qlist.querySelector('.nav-more');if(old)old.remove();
   const rows=[...qlist.querySelectorAll('.qline')];if(!rows.length)return;
   rows.forEach(r=>{r.style.display='';});
