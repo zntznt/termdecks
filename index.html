@@ -4049,6 +4049,9 @@ function buildAllCards(){
    ============================================================ */
 const norm=s=>String(s==null?'':s).toLowerCase();
 const stripb=s=>String(s==null?'':s).replace(/`/g,'');
+// Deck names, collection titles and the search text are user data (and arrive via
+// imported files): escape them before they go into an innerHTML string.
+const escHTML=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let search='';
 let previewIndex=0;
 let curFlip=null,curFit=null,gridEls=[];
@@ -4327,7 +4330,7 @@ function applyIcons(){
     const conf={single:['square','Single'],grid:['grid','Grid'],quiz:['layers','Quiz']}[m]||['grid','Grid'];
     b.innerHTML=ico(conf[0],15)+'<span>'+conf[1]+'</span>';});
   // deck picker: SVG folder icon (matching the seg buttons) + label + caret
-  const dl=$('#deckBtnLabel');if(dl)dl.innerHTML=ico('folder',15)+'<span>'+(activeDeckObj()?activeDeckObj().name:'Full collection')+'</span>';
+  const dl=$('#deckBtnLabel');if(dl)dl.innerHTML=ico('folder',15)+'<span>'+escHTML(activeDeckObj()?activeDeckObj().name:'Full collection')+'</span>';
   const dc=document.querySelector('#deckBtn .dd-caret');if(dc)dc.innerHTML=ico('chevronDown',12);
   const mag=document.querySelector('.search-wrap .mag');if(mag)mag.innerHTML=ico('search',15);
   const clr=$('#searchClr');if(clr)clr.innerHTML=ico('x',13);
@@ -4617,7 +4620,7 @@ function openDecks(){
     if(!total){const note=document.createElement('div');note.className='empty-note';note.style.textAlign='left';note.style.padding='6px 2px 12px';
       note.textContent='A deck is a named subset of one collection’s cards. Create one, then use “Select cards” in the viewer to choose what’s in it.';list.appendChild(note);}
     const foot=document.createElement('div');foot.className='coll-foot';
-    const nb=document.createElement('button');nb.className='btn ghost sm';nb.innerHTML=ico('plus',14)+'<span>New deck in “'+(activeCollection().title||'current')+'”</span>';
+    const nb=document.createElement('button');nb.className='btn ghost sm';nb.innerHTML=ico('plus',14)+'<span>New deck in “'+escHTML(activeCollection().title||'current')+'”</span>';
     nb.onclick=()=>newDeckIn(activeCollection(),draw);
     const ib=document.createElement('button');ib.className='btn ghost sm';ib.innerHTML=ico('upload',14)+'<span>Import deck…</span>';
     ib.onclick=()=>{deckImportRedraw=draw;$('#deckFile').click();};
@@ -4627,7 +4630,7 @@ function openDecks(){
 let deckImportRedraw=null;
 /* ---- deck dropdown ---- */
 function refreshDeckOptions(){
-  const lbl=$('#deckBtnLabel');if(lbl)lbl.innerHTML=ico('folder',15)+'<span>'+(activeDeckObj()?activeDeckObj().name:'Full collection')+'</span>';
+  const lbl=$('#deckBtnLabel');if(lbl)lbl.innerHTML=ico('folder',15)+'<span>'+escHTML(activeDeckObj()?activeDeckObj().name:'Full collection')+'</span>';
   const menu=$('#deckMenu');if(!menu)return;menu.innerHTML='';
   const all=getCards();
   const mk=(val,text,count)=>{const cur=(state.activeDeck||'')===val;
@@ -4689,7 +4692,7 @@ function renderSelectGrid(){
   body.innerHTML='';curFlip=curFit=null;gridEls=[];
   const d=activeDeckObj();const all=getCards();let fc=all.filter(passFilters);if(search)fc=fc.filter(c=>cardMatches(c,search));
   const grid=document.createElement('div');grid.className='album-grid select-mode';
-  if(fc.length===0){grid.innerHTML='<div class="empty-note">'+(search?('No cards match “'+search+'”.'):'No cards to pick from yet. Add a category on the left first.')+'</div>';body.appendChild(grid);return;}
+  if(fc.length===0){grid.innerHTML='<div class="empty-note">'+(search?('No cards match “'+escHTML(search)+'”.'):'No cards to pick from yet. Add a category on the left first.')+'</div>';body.appendChild(grid);return;}
   // A multi-page section produces several cards that share a secId; toggling one toggles them all.
   // Mark those as a group so the coupling is visible instead of surprising.
   const secCounts={};fc.forEach(c=>{secCounts[c.secId]=(secCounts[c.secId]||0)+1;});
@@ -4717,7 +4720,7 @@ function renderPreview(){
 // context-aware empty-state HTML for the preview (single/grid). An empty deck over
 // a non-empty collection points the user at "Select cards" rather than the editor.
 function emptyStateMsg(){
-  if(search)return 'No cards match “'+search+'”.';
+  if(search)return 'No cards match “'+escHTML(search)+'”.';
   if(activeDeckObj()&&getCards().length)return 'This deck is empty.<br>Use <b>Select cards</b> above to add cards from the collection.';
   return 'No cards yet.<br>Add a category on the left.';
 }
@@ -5265,7 +5268,7 @@ function renderEditor(){
     cEl.appendChild(body);
     root.appendChild(cEl);
   });
-  if(search && !root.querySelector('.cat')){const n=document.createElement('div');n.className='empty-note';n.style.textAlign='left';n.style.padding='6px 2px 14px';n.innerHTML='No editor items match “'+search.replace(/</g,'&lt;')+'”.<br>Clear the search to edit everything.';root.appendChild(n);}
+  if(search && !root.querySelector('.cat')){const n=document.createElement('div');n.className='empty-note';n.style.textAlign='left';n.style.padding='6px 2px 14px';n.innerHTML='No editor items match “'+escHTML(search)+'”.<br>Clear the search to edit everything.';root.appendChild(n);}
   const addCat=document.createElement('button');addCat.className='btn';addCat.style.width='100%';addCat.textContent='+ Add category';
   addCat.onclick=()=>{const nc={id:uid(),name:'',color:null,
     sections:[{id:uid(),name:'',color:null,entries:[{id:uid(),cmd:'',desc:''}]}]};state.categories.push(nc);commit();
